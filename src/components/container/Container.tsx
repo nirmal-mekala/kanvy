@@ -3,7 +3,11 @@
 // selection-menu wiring (Stage 8), and connector affordances (Stage 6).
 
 import { useState } from 'react'
-import { resolveNodeAccent, type ViewMode } from '../../colors/borderColor'
+import {
+  isDimmedByViewMode,
+  resolveNodeAccent,
+  type ViewMode,
+} from '../../colors/borderColor'
 import { resolveColorHex, type Theme } from '../../colors/colorKey'
 import { patternBackgroundImage } from '../../colors/patterns'
 import type { Side } from '../../geometry/anchor'
@@ -74,8 +78,10 @@ export function Container({
   // — the same flat hex the border would use outside task/recency view
   // modes. Task view mode strips container backgrounds entirely (spec
   // §6.2) so the border's status color isn't competing with a pattern.
+  // Highlight view mode dims an uncolored container the same way: its
+  // pattern is suppressed (spec §6.2).
   const patternImage =
-    viewMode === 'task'
+    viewMode === 'task' || isDimmedByViewMode(node, viewMode)
       ? undefined
       : patternBackgroundImage(node.pattern, resolveColorHex(node.color, theme))
 

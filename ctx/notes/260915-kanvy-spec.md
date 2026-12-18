@@ -527,7 +527,18 @@ respect.
 ### 6.2 View modes
 
 Selected from a menu (eye icon) in the top bar; persisted across sessions.
+Menu order: Standard, Highlighted, Task, Recency.
 
+- **Highlighted** (added 2026-12-18; highlighter icon; second in the menu,
+  first of the non-standard modes): every node *without* a user-applied color (its
+  color is the neutral `gray` default) is dimmed — the same dimmed
+  text/image treatment non-task nodes get in Task mode, and an uncolored
+  container's pattern is suppressed. A node *with* a non-gray color renders
+  exactly as in Standard (its own accent color, its own pattern), so it is
+  dimmed only when another rule dims it (e.g. `done`). Task status plays no
+  part in what this mode dims. Purpose: make highlighted nodes easy to find
+  on a busy board — uncolored images are the main source of noise it
+  removes. Logic: `isDimmedByViewMode` in `src/colors/borderColor.ts`.
 - **Standard** (default): dimming limited to `done` items; colors are each
   node's own selected accent color.
 - **Task:** every non-task node is dimmed (dimmed text/image treatment, and

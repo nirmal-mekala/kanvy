@@ -8,7 +8,12 @@ import { atom } from 'jotai'
 import type { ViewMode } from '../../colors/borderColor'
 
 const STORAGE_KEY = 'kanvy-view-mode'
-const VIEW_MODES: readonly ViewMode[] = ['standard', 'task', 'recency']
+const VIEW_MODES: readonly ViewMode[] = [
+  'standard',
+  'highlight',
+  'task',
+  'recency',
+]
 
 function isViewMode(value: string | null): value is ViewMode {
   return value !== null && (VIEW_MODES as readonly string[]).includes(value)
