@@ -52,6 +52,11 @@ Schema revisions since the initial migration (see spec §2.3):
   whole card/container (fill + edge + ink), not only its border; gray and
   task-todo stay border-only, and pink is a muted rose, not nord9. See
   `ctx/notes/261007-tinted-cards.md`.
+- **Highlighted view mode** (behavior, not schema): a fourth view mode,
+  second in the menu (right after Standard, the default), that dims every node
+  whose color is the neutral `gray` and leaves colored nodes as in
+  Standard. Dimming rules for all modes live in `isDimmedByViewMode`
+  (`src/colors/borderColor.ts`). See spec §6.2.
 
 Multi-board support (spec §14's deferred "Multiboard support" item) is
 implemented: the schema v3 shape (`boards` collection, `boardId`-scoped

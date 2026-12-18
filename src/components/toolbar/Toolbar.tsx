@@ -7,6 +7,7 @@ import { useAtom, useSetAtom } from 'jotai'
 import {
   Download,
   Eye,
+  Highlighter,
   List,
   ListClock,
   ListTodo,
@@ -30,6 +31,7 @@ const VIEW_MODES: readonly {
   Icon: typeof List
 }[] = [
   { key: 'standard', label: 'Standard', Icon: List },
+  { key: 'highlight', label: 'Highlighted', Icon: Highlighter },
   { key: 'task', label: 'Task', Icon: ListTodo },
   { key: 'recency', label: 'Recency', Icon: ListClock },
 ]

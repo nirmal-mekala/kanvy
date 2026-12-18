@@ -10,7 +10,7 @@ import type { ColorKey } from './colorKey'
 import { resolveRecencyColor } from './recency'
 import type { TaskStatus } from './taskStatus'
 
-export type ViewMode = 'standard' | 'task' | 'recency'
+export type ViewMode = 'standard' | 'highlight' | 'task' | 'recency'
 
 export type NodeAccent = ColorKey | `task-${TaskStatus}`
 
@@ -25,7 +25,8 @@ export interface BorderColorInput {
  * own accent color (louder than the glyph alone); a non-task's border goes
  * quiet (the same neutral the default color uses). In recency mode, every
  * border derives from `updatedAt` regardless of task status. Otherwise,
- * the node's own selected accent color (spec §6.2).
+ * the node's own selected accent color — highlight mode included, since it
+ * only dims, never recolors (spec §6.2).
  */
 export function resolveNodeAccent(
   node: BorderColorInput,
@@ -37,4 +38,24 @@ export function resolveNodeAccent(
   }
   if (viewMode === 'recency') return resolveRecencyColor(node.updatedAt, now)
   return node.color
+}
+
+export interface DimInput {
+  color: ColorKey
+  task: TaskField
+}
+
+/**
+ * Whether the view mode itself dims a node (spec §6.2), on top of the
+ * always-on `done` dimming. Task mode dims every non-task, so tasks stand
+ * out. Highlight mode dims every node without a user-applied (non-gray)
+ * color, so highlighted nodes stand out.
+ */
+export function isDimmedByViewMode(
+  node: DimInput,
+  viewMode: ViewMode,
+): boolean {
+  if (viewMode === 'task') return !isTask(node)
+  if (viewMode === 'highlight') return node.color === 'gray'
+  return false
 }

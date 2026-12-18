@@ -7,9 +7,13 @@
 // card's rendered height flowing into the persisted `h` field.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { resolveNodeAccent, type ViewMode } from '../../colors/borderColor'
+import {
+  isDimmedByViewMode,
+  resolveNodeAccent,
+  type ViewMode,
+} from '../../colors/borderColor'
 import type { Side } from '../../geometry/anchor'
-import { type CardNode, isTask } from '../../schema/node'
+import type { CardNode } from '../../schema/node'
 import { NodeConnectors } from '../canvas/NodeConnectors'
 import { ResizeHandles } from '../canvas/ResizeHandles'
 import type { ResizeDir, ResizeKind } from '../canvas/useBoardInteraction'
@@ -260,8 +264,9 @@ export function Card({
     node.content !== '' ||
     selected
   const isDone = node.task === 'done'
-  // Task mode dims everything that isn't a task, so tasks stand out.
-  const isDimmedByViewMode = viewMode === 'task' && !isTask(node)
+  // Task mode dims every non-task; highlight mode dims every uncolored
+  // node — so tasks / highlighted nodes stand out (spec §6.2).
+  const isDimmedByMode = isDimmedByViewMode(node, viewMode)
   const accent = resolveNodeAccent(node, viewMode, new Date())
 
   const cardElRef = useRef<HTMLDivElement | null>(null)
@@ -303,7 +308,7 @@ export function Card({
       className={cardClassNames(node, {
         headingSize: node.cardType === 'text' ? node.size : null,
         isDone,
-        isDimmed: isDimmedByViewMode,
+        isDimmed: isDimmedByMode,
         selected,
         dragging,
       })}
@@ -325,7 +330,7 @@ export function Card({
         imageSrc={imageSrc}
         viewMode={viewMode}
         showCaption={showCaption}
-        tinted={isDone || isDimmedByViewMode}
+        tinted={isDone || isDimmedByMode}
         clipped={clipped}
         contentRef={contentRef}
         {...(onContentChange

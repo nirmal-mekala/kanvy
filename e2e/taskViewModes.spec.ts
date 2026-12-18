@@ -171,6 +171,38 @@ test.describe('view modes (spec §6.2)', () => {
     ).not.toHaveClass(/card--dimmed/)
   })
 
+  test('highlighted view dims uncolored nodes only, and is second in the menu (after Standard)', async ({
+    page,
+  }) => {
+    await seed(page, {
+      version: 1,
+      nodes: [
+        textCard('plain', 100, 100),
+        { ...textCard('colored', 400, 100), color: 'violet' },
+      ],
+      edges: [],
+      images: {},
+    })
+    await page.goto('/')
+    await page.locator('button[title="Change view mode"]').click()
+    await expect(page.locator('.toolbar__view-menu-item')).toHaveText([
+      'Standard',
+      'Highlighted',
+      'Task',
+      'Recency',
+    ])
+    await page
+      .locator('.toolbar__view-menu-item', { hasText: 'Highlighted' })
+      .click()
+
+    await expect(
+      page.locator('[data-node-id="plain"]:not(.node-connector)'),
+    ).toHaveClass(/card--dimmed/)
+    await expect(
+      page.locator('[data-node-id="colored"]:not(.node-connector)'),
+    ).not.toHaveClass(/card--dimmed/)
+  })
+
   test('recency view colors borders by updatedAt age, ignoring task status', async ({
     page,
   }) => {

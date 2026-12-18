@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveNodeAccent } from './borderColor'
+import { isDimmedByViewMode, resolveNodeAccent } from './borderColor'
 
 const now = new Date('2026-09-30T12:00:00.000Z')
 const node = {
@@ -35,5 +35,34 @@ describe('resolveNodeAccent', () => {
         now,
       ),
     ).toBe('coral')
+  })
+
+  it("keeps the node's own color in highlight mode", () => {
+    expect(resolveNodeAccent(node, 'highlight', now)).toBe('violet')
+  })
+})
+
+describe('isDimmedByViewMode', () => {
+  const gray = { ...node, color: 'gray' as const }
+
+  it('dims an uncolored (gray) node in highlight mode', () => {
+    expect(isDimmedByViewMode(gray, 'highlight')).toBe(true)
+  })
+
+  it('does not dim a colored node in highlight mode, task or not', () => {
+    expect(isDimmedByViewMode(node, 'highlight')).toBe(false)
+    expect(isDimmedByViewMode({ ...node, task: 'todo' }, 'highlight')).toBe(
+      false,
+    )
+  })
+
+  it('dims a non-task in task mode, whatever its color', () => {
+    expect(isDimmedByViewMode(node, 'task')).toBe(true)
+    expect(isDimmedByViewMode({ ...node, task: 'todo' }, 'task')).toBe(false)
+  })
+
+  it('never dims in standard or recency mode', () => {
+    expect(isDimmedByViewMode(gray, 'standard')).toBe(false)
+    expect(isDimmedByViewMode(gray, 'recency')).toBe(false)
   })
 })
